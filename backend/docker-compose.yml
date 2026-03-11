@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: media-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - /data/media-storage:/data/media-storage
+      - ./config.toml:/app/config.toml:ro
+    environment:
+      - GOMAXPROCS=4
+      - GOMEMLIMIT=1073741824
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '4.0'
+    networks:
+      - media-network
+
+volumes:
+  uploads-data:
+
+networks:
+  media-network:
+    driver: bridge
